@@ -1,0 +1,295 @@
+
+//Kolokwium 1 Grupa B
+//Shaparenko Pavlo
+
+//ZADANIE 1 
+
+public class Main {
+    public static void main(String[] args) {
+
+        Basen basen1 = new Basen("Aqua Lublin", "ul. Popowa 4", 75);
+        Basen basen2 = new Basen("Słoneczny Wrotkow", "ul. Osmolicka 12", 60);
+        Kort kort1 = new Kort("Kort Centralny", "ul. Lipowa 10", 2.0);
+        Kort kort2 = new Kort("Tenis Park", "ul. Sportowa 5", 3.5);
+
+
+        System.out.println("toString() basen1: " + basen1.toString());
+        System.out.println("koszt() basen1: " + basen1.koszt() + " zł");
+        basen1.printInfo();
+
+        System.out.println();
+
+        System.out.println("toString() kort1: " + kort1.toString());
+        System.out.println("koszt() kort1: " + kort1.koszt() + " zł");
+        kort1.printInfo();
+
+        System.out.println();
+
+
+        ObiektSportowy[] listaObiektow = { basen1, basen2, kort1, kort2 };
+        RezerwacjeObiektow rezerwacje = new RezerwacjeObiektow(listaObiektow);
+
+        rezerwacje.wyswietlInfoRezerwacji();
+        System.out.println("laczny koszt rezerwacji: " + rezerwacje.lacznyKoszt() + " zł");
+    }
+}
+
+public abstract class ObiektSportowy {
+    private String nazwa;
+    private String adres;
+
+    public ObiektSportowy(String nazwa, String adres) {
+        this.nazwa = nazwa;
+        this.adres = adres;
+    }
+
+    public String getNazwa() { return nazwa; }
+    public void setNazwa(String nazwa) { this.nazwa = nazwa; }
+
+    public String getAdres() { return adres; }
+    public void setAdres(String adres) { this.adres = adres; }
+
+    public abstract double koszt();
+
+    public void printInfo() {
+        System.out.println(this + ",koszt: " + koszt() + " zl");
+    }
+
+    @Override
+    public String toString() {
+        return "Nazwa: " + nazwa + ", adres: " + adres;
+    }
+}
+public class Kort extends ObiektSportowy {
+    private double czasGry;
+
+    public Kort(String nazwa, String adres, double czasGry) {
+        super(nazwa, adres);
+        this.czasGry = czasGry;
+    }
+
+    public double getCzasGry() { return czasGry; }
+    public void setCzasGry(double czasGry) { this.czasGry = czasGry; }
+
+    @Override
+    public double koszt() {
+        if (czasGry <= 0) {
+            return 0;
+        }
+        return 25.0 + 5.0 * czasGry;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Czas gry: " + czasGry + "godz.";
+    }
+}
+public class Basen extends ObiektSportowy {
+    private int czasKorzystania;
+
+    public Basen(String nazwa, String adres, int czasKorzystania) {
+        super(nazwa, adres);
+        this.czasKorzystania = czasKorzystania;
+    }
+    public int getCzasKorzystania() { return czasKorzystania; }
+    public void setCzasKorzystania(int czasKorzystania) {
+        this.czasKorzystania = czasKorzystania;
+    }
+    @Override
+    public double koszt() {
+        if (czasKorzystania <= 0) {
+            return 0;
+        }
+        int rozpoczeteGodziny = (czasKorzystania + 59)/60;
+        return rozpoczeteGodziny * 12.0;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", czas korzystaia: " + czasKorzystania + " min";
+    }
+}
+public class RezerwacjeObiektow {
+    private ObiektSportowy[] obiekty;
+
+    public RezerwacjeObiektow(ObiektSportowy[] obiekty) {
+        this.obiekty = obiekty;
+    }
+
+    public ObiektSportowy[] getObiekty() { return obiekty; }
+    public void setObiekty(ObiektSportowy[] obiekty) { this.obiekty = obiekty; }
+
+    public void wyswietlInfoRezerwacji() {
+        if (obiekty == null) return;
+
+
+        for (ObiektSportowy obiekt : obiekty) {
+            if (obiekt != null) {
+                obiekt.printInfo();
+            }
+        }
+    }
+
+    public double lacznyKoszt() {
+        if (obiekty == null) return 0;
+
+        double suma = 0;
+        for (ObiektSportowy obiekt : obiekty) {
+            if (obiekt != null) {
+                suma += obiekt.koszt();
+            }
+        }
+        return suma;
+    }
+}
+
+
+
+
+//Kolokwium 1 Grupa B
+//Shaparenko Pavlo
+
+//ZADANIE 2
+public class MMain {
+    public static void main(String[] args) {
+        LacznaWartosc[] dane = {
+                new Produkt("Laptop", "Elekronika", 3, 3500.00),          
+                new Produkt("Myszka", "Elektronika", 10, 89.99),           
+                new KwartalDochody("TechSoft", 12000, 15500, 18000), 
+                new KwartalDochody("Kawiania", 4000, 3500, 4200)    
+        };
+
+        LaczneWartosciService service = new LaczneWartosciService(dane);
+
+
+        service.wyswietlLaczneWartosci();
+
+
+        double prog = 11000.0;
+        int ponizej = service.ileWartosciPonizej(prog);
+        System.out.println("\nLiczba obiektów o wartości poniżej " + prog + " zl: " + ponizej);
+    }
+}
+public interface LacznaWartosc {
+    double wartosc();
+
+    default void wyswietlWartosc() {
+        System.out.printf("Łączna wartość: %.2f zł%n", wartosc());
+    }
+}
+public class LaczneWartosciService {
+    private LacznaWartosc[] elementy;
+
+    public LaczneWartosciService(LacznaWartosc[] elementy) {
+        this.elementy = elementy;
+    }
+
+    public LacznaWartosc[] getElementy() { return elementy; }
+    public void setElementy(LacznaWartosc[] elementy) { this.elementy = elementy; }
+
+    public int ileWartosciPonizej(double prog) {
+        if (elementy == null) return 0;
+
+        int licznik = 0;
+        for (LacznaWartosc el : elementy) {
+            if (el != null && el.wartosc() < prog) {
+                licznik++;
+            }
+        }
+        return licznik;
+    }
+
+    public void wyswietlLaczneWartosci() {
+        if (elementy == null) return;
+
+        System.out.println("Łączne wartości obiektów:");
+        for (LacznaWartosc el : elementy) {
+            if (el != null) {
+                System.out.print(el + " -> ");
+                el.wyswietlWartosc();
+            }
+        }
+    }
+}
+public class Produkt implements LacznaWartosc {
+    private String nazwa;
+    private String dzial;
+    private int liczbaSztuk;
+    private double cena1szt;
+
+    public Produkt(String nazwa, String dzial, int liczbaSztuk, double cena1szt) {
+        this.nazwa = nazwa;
+        this.dzial = dzial;
+        this.liczbaSztuk = liczbaSztuk;
+        this.cena1szt = cena1szt;
+    }
+
+    public String getNazwa() { return nazwa; }
+    public void setNazwa(String nazwa) { this.nazwa = nazwa; }
+
+    public String getDzial() { return dzial; }
+    public void setDzial(String dzial) { this.dzial = dzial; }
+
+    public int getLiczbaSztuk() { return liczbaSztuk; }
+    public void setLiczbaSztuk(int liczbaSztuk) { this.liczbaSztuk = liczbaSztuk; }
+
+    public double getCena1szt() { return cena1szt; }
+    public void setCena1szt(double cena1szt) { this.cena1szt = cena1szt; }
+
+    @Override
+    public double wartosc() {
+        return liczbaSztuk * cena1szt;
+    }
+
+    @Override
+    public String toString() {
+        return "Produkt [nazwa=" + nazwa +
+                ", dział=" + dzial +
+                ", liczbaSztuk=" + liczbaSztuk +
+                ", cena1szt=" + cena1szt + " zł]";
+    }
+}
+public class KwartalDochody implements LacznaWartosc {
+    private String firma;
+    private double dochodMies1;
+    private double dochodMies2;
+    private double dochodMies3;
+
+    public KwartalDochody(String firma, double dochodMies1, double dochodMies2, double dochodMies3) {
+        this.firma = firma;
+        this.dochodMies1 = dochodMies1;
+        this.dochodMies2 = dochodMies2;
+        this.dochodMies3 = dochodMies3;
+    }
+
+    public String getFirma() { return firma; }
+    public void setFirma(String firma) { this.firma = firma; }
+
+    public double getDochodMies1() { return dochodMies1; }
+    public void setDochodMies1(double dochodMies1) { this.dochodMies1 = dochodMies1; }
+
+    public double getDochodMies2() { return dochodMies2; }
+    public void setDochodMies2(double dochodMies2) { this.dochodMies2 = dochodMies2; }
+
+    public double getDochodMies3() { return dochodMies3; }
+    public void setDochodMies3(double dochodMies3) { this.dochodMies3 = dochodMies3; }
+
+    @Override
+    public double wartosc() {
+        return dochodMies1 + dochodMies2 + dochodMies3;
+    }
+
+    @Override
+    public String toString() {
+        return "KwartalDochody [firma=" + firma +
+                ", dochodMies1=" + dochodMies1 +
+                ", dochodMies2=" + dochodMies2 +
+                ", dochodMies3=" + dochodMies3 + "]";
+    }
+}
+
+
+
+
+
+
